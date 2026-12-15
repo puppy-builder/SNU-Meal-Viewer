@@ -165,22 +165,16 @@ def check_data() -> tuple[Fooddict, date]:
     foods = sync_book()
     today = datetime.now(KOREA).date()
 
-    if st.sidebar.button(f"과거 {UPDATE_DAYS}일 다시 수집"):
-        state.last = ""
-        state.checked = 0
+    if state.today != today.isoformat() or time.time() - state.checked >= 86400:
+        update(foods, today)
+        save(foods)
 
-    if state.today != today.isoformat() or time.time() - state.checked >= 86400:
-        update(foods, today)
-        save(foods)
-    
-    if state.today != today.isoformat() or time.time() - state.checked >= 86400:
-        update(foods, today)
-        save(foods)
     if state.problem:
         st.warning(state.problem)
         if st.button("다시 확인"):
             state.checked = 0
             st.rerun()
+    
     st.sidebar.caption(f"식당 {len(PLACES):,}곳 · 식단 {len(foods):,}개")
     return foods, today
 
@@ -474,15 +468,19 @@ def choose(menus: list[Menu], word: str, key: str) -> Menu:
         choose: Menu / 선택된 메뉴
     """
     options = {}
-    for menu in menus:
+    labels = {}
+
+    for i, menu in enumerate(menus):
         first = menu.foods[0]
-        options[(first.place, first.name)] = menu
-    
+        k = (first.place, first.name)
+        options[k] = menu
+        labels[k] = f"{i+1}. {label(menu, word)}"
+
     selected = state.get(key)
     if selected in options:
         state[key] = selected
     
-    choice = st.selectbox("메뉴 선택", list(options.keys()), format_func=lambda k: label(options[k], word), key=key)
+    choice = st.selectbox("메뉴 선택", list(options.keys()), format_func=lambda k: labels[k], key=key)
     return options[choice]
 
 def label(menu: Menu, word: str) -> str:
@@ -496,12 +494,25 @@ def label(menu: Menu, word: str) -> str:
        label: str / 메뉴 소개
     """
     text = menu.title()
-    synonyms = []
+    count = len(menu.foods)
+    name = ""
+
     for food in menu.foods:
-        if word in food.name and food.name not in synonyms and food.name != text:
-            synonyms.append(food.name)
-    if synonyms:
-        text += f"   ( 다른 이름: " + ", ".join(synonyms) + " )"
+        if food.name == text:
+            continue
+        if not name:
+            name = food.name
+        if word in food.name:
+            name = food.name
+            break
+
+    if name:
+        if count > 1:
+            return f"{text} 〈{name} 외 {count-1}개〉"
+        return f"{text} 〈{name}〉"
+
+    if count > 1:
+        return f"{text} 〈식단 {count}개〉"
     return text
 
 
