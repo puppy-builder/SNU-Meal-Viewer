@@ -477,6 +477,11 @@ def choose(menus: list[Menu], word: str, key: str) -> Menu:
     for menu in menus:
         first = menu.foods[0]
         options[(first.place, first.name)] = menu
+    
+    selected = state.get(key)
+    if selected in options:
+        state[key] = selected
+    
     choice = st.selectbox("메뉴 선택", list(options.keys()), format_func=lambda k: label(options[k], word), key=key)
     return options[choice]
 
