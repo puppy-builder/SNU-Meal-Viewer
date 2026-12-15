@@ -24,7 +24,7 @@ PLACES = {
 URL = "https://snuco.snu.ac.kr/foodmenu/"
 KOREA = timezone(timedelta(hours=9))
 
-UPDATE_DAYS = 5  # 과거 자료 수집 일수
+UPDATE_DAYS = 30  # 과거 자료 수집 일수
 
 type Foodstore = tuple[str, str, int, bool, str]  # 저장용 식단 자료형
 type Menustore = list[Foodstore]  # 저장용 메뉴 자료형
