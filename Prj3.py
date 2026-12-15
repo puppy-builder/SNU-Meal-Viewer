@@ -164,6 +164,15 @@ def check_data() -> tuple[Fooddict, date]:
     """
     foods = sync_book()
     today = datetime.now(KOREA).date()
+
+    if st.sidebar.button(f"과거 {UPDATE_DAYS}일 다시 수집"):
+        state.last = ""
+        state.checked = 0
+
+    if state.today != today.isoformat() or time.time() - state.checked >= 86400:
+        update(foods, today)
+        save(foods)
+    
     if state.today != today.isoformat() or time.time() - state.checked >= 86400:
         update(foods, today)
         save(foods)
